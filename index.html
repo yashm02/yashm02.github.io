@@ -393,8 +393,8 @@
 
   <div class="ticker" aria-hidden="true">
     <div class="tk-track">
-      <span>Node.js</span><span>Python</span><span>Java</span><span>PostgreSQL</span><span>pgvector</span><span>RAG</span><span>Tool-calling agents</span><span>MCP</span><span>FastAPI</span><span>Docker</span><span>Job queues</span><span>Prometheus</span><span>Grafana</span><span>GCP</span><span>AWS</span><span>REST APIs</span><span>Webhooks</span><span>LLM evaluation</span>
-      <span>Node.js</span><span>Python</span><span>Java</span><span>PostgreSQL</span><span>pgvector</span><span>RAG</span><span>Tool-calling agents</span><span>MCP</span><span>FastAPI</span><span>Docker</span><span>Job queues</span><span>Prometheus</span><span>Grafana</span><span>GCP</span><span>AWS</span><span>REST APIs</span><span>Webhooks</span><span>LLM evaluation</span>
+      <span>Node.js</span><span>Python</span><span>Java</span><span>PostgreSQL</span><span>pgvector</span><span>RAG</span><span>Tool-calling agents</span><span>MCP</span><span>FastAPI</span><span>Docker</span><span>Kubernetes</span><span>Terraform</span><span>Job queues</span><span>Prometheus</span><span>Grafana</span><span>GCP</span><span>AWS</span><span>REST APIs</span><span>Webhooks</span><span>LLM evaluation</span>
+      <span>Node.js</span><span>Python</span><span>Java</span><span>PostgreSQL</span><span>pgvector</span><span>RAG</span><span>Tool-calling agents</span><span>MCP</span><span>FastAPI</span><span>Docker</span><span>Kubernetes</span><span>Terraform</span><span>Job queues</span><span>Prometheus</span><span>Grafana</span><span>GCP</span><span>AWS</span><span>REST APIs</span><span>Webhooks</span><span>LLM evaluation</span>
     </div>
   </div>
 </header>
@@ -572,6 +572,7 @@
           <li>A durable Postgres job queue: <code>SKIP LOCKED</code> claims, leases with heartbeats, exponential backoff with jitter, a dead-letter state.</li>
           <li>Idempotent by design: one job per commit, newer commits supersede older ones, and a marker is checked before posting.</li>
           <li>Prometheus metrics, a Grafana dashboard and alerts; load, chaos and flaky-dependency experiments; CI/CD and a GCP deployment.</li>
+          <li>Runs on Kubernetes, where KEDA scales the workers on queue depth; a rolling restart mid-run needed 0 retries. The GCP deployment is defined in Terraform.</li>
         </ul>
         <img class="shot" src="img/reviewpilot-cloud-grafana.png" alt="Grafana dashboard during a load test: queue depth, latency, throughput and errors" loading="lazy" width="1600" height="1250">
         <div class="metrics">
@@ -580,7 +581,7 @@
           <span><b>200/200</b> reviewed with 10% of GitHub calls failing</span>
         </div>
         <p class="caveat">Load tests use a fake GitHub and a fake LLM with a simulated 2-second review, so they measure the service itself, on one 8-core laptop. The flaky-dependency test found a real bug — job-level retries alone lost 10 of 200 reviews — fixed with request-level retries for safe calls.</p>
-        <span class="stk">Python · FastAPI · PostgreSQL · Docker · Prometheus · Grafana · GCP · GitHub Actions</span>
+        <span class="stk">Python · FastAPI · PostgreSQL · Docker · Kubernetes · KEDA · Terraform · Prometheus · Grafana · GCP · GitHub Actions</span>
         <div class="links">
           <a class="lnk" href="https://github.com/yashm02/reviewpilot-cloud">View the code on GitHub →</a>
           <a class="lnk" href="#case">Read the case study ↓</a>
@@ -659,6 +660,7 @@
      │
   <b>GitHub</b>     post the review with a hidden idempotency marker</pre>
         <p style="margin-top:14px">The API stays thin so that a burst of webhooks becomes queue depth, not timeouts; all the slow work happens in workers that can be added freely. Prometheus scrapes the API and the workers, and a Grafana dashboard and alerts watch queue depth, the age of the oldest job, latency and failures.</p>
+        <p>It runs on one VM with Docker Compose, defined in <b>Terraform</b>, and on <b>Kubernetes</b>: the API as a replicated Deployment with readiness and liveness probes, and workers that <b>KEDA</b> scales on queue depth — it asks Postgres how much work is waiting, because workers mostly wait on the LLM and CPU says little about the backlog.</p>
       </div>
 
       <div class="reveal">
@@ -679,6 +681,7 @@
           <div class="row"><div class="k">Worker killed</div><div class="v">One of four workers was killed with SIGKILL mid-run. Its four in-flight jobs were reaped and retried: 200 of 200 pull requests reviewed, 0 duplicate reviews.</div></div>
           <div class="row"><div class="k">Flaky GitHub</div><div class="v">With 10% of GitHub calls failing, job-level retries alone lost 10 of 200 reviews, because a review makes about 10 calls. Adding request-level retries for safe calls fixed it: 200 of 200, 0 duplicates.</div></div>
           <div class="row"><div class="k">Redelivery</div><div class="v">Every webhook delivered twice: 400 deliveries became 200 jobs and 200 reviews.</div></div>
+          <div class="row"><div class="k">Kubernetes</div><div class="v">On a local cluster, a 400-webhook burst made KEDA add workers 12 s in, with 8 ready at 50 s; all 400 reviewed once. A force-deleted worker pod lost nothing (4 jobs retried after their leases expired), and a rolling restart of every worker mid-run needed 0 retries, because each pod finished its jobs before exiting. These runs test behaviour, not speed.</div></div>
         </div>
       </div>
 
@@ -686,7 +689,7 @@
         <h3 class="sub">Honest limitations</h3>
         <ul class="lim">
           <li>Load and failure tests ran on one laptop against fakes; real LLM latency and GitHub rate limits were not load-tested.</li>
-          <li>Workers start sandbox containers through the host's Docker socket, which is root-equivalent, so they need dedicated machines. At scale, each review's sandbox belongs in its own microVM.</li>
+          <li>Workers start sandbox containers through the host's Docker socket, which is root-equivalent, so they need dedicated machines. On Kubernetes the sandbox should be a per-job pod in a gVisor or Kata runtime; the cluster runs so far use the fake reviewer, on a local cluster, not a managed one.</li>
           <li>The per-customer concurrency limit is soft: it can be exceeded briefly by up to the number of workers minus one.</li>
           <li>Not yet built: per-customer API keys and a usage page, distributed tracing, and canary deploys with automatic rollback.</li>
         </ul>
@@ -711,7 +714,7 @@
       <div class="row"><div class="k">Languages</div><div class="v"><span>Python</span><span>Java</span><span>JavaScript (Node.js)</span><span>SQL</span></div></div>
       <div class="row"><div class="k">Backend</div><div class="v"><span>Node.js / Express</span><span>Django</span><span>Spring Boot</span><span>FastAPI</span><span>REST API design</span><span>Webhooks</span><span>Job queues &amp; workers</span><span>Integration &amp; sync design</span></div></div>
       <div class="row"><div class="k">Data</div><div class="v"><span>PostgreSQL</span><span>pgvector</span><span>MySQL</span><span>MongoDB</span></div></div>
-      <div class="row"><div class="k">Cloud &amp; DevOps</div><div class="v"><span>AWS EC2</span><span>AWS Lambda</span><span>GCP</span><span>Docker</span><span>Prometheus / Grafana</span><span>GitHub Actions</span><span>GitLab CI/CD</span></div></div>
+      <div class="row"><div class="k">Cloud &amp; DevOps</div><div class="v"><span>AWS EC2</span><span>AWS Lambda</span><span>GCP</span><span>Docker</span><span>Kubernetes</span><span>KEDA</span><span>Terraform</span><span>Prometheus / Grafana</span><span>GitHub Actions</span><span>GitLab CI/CD</span></div></div>
       <div class="row"><div class="k">AI / LLM</div><div class="v"><span>RAG</span><span>Embeddings &amp; vector search</span><span>Re-ranking</span><span>Tool-calling agents</span><span>MCP</span><span>LLM evaluation</span><span>Structured output &amp; validation</span><span>Provider abstraction</span></div></div>
       <div class="row"><div class="k">Practices</div><div class="v"><span>Production support</span><span>Incident response</span><span>Load &amp; chaos testing</span><span>Legacy platform maintenance</span><span>Code review</span></div></div>
     </div>
@@ -859,7 +862,8 @@
       {name:"ReviewPilot Cloud",type:"backend service",status:"deployed",repo:"github.com/yashm02/reviewpilot-cloud",
        queue:"Postgres (SKIP LOCKED, leases, retries with jitter, dead-letter)",
        observability:["Prometheus","Grafana","alerts"],
-       measured:{throughput:"94 -> 653 reviews/min (1 -> 8 workers)",duplicates_under_chaos:0}},
+       runs_on:["Docker Compose (VM, Terraform)","Kubernetes (KEDA autoscaling on queue depth)"],
+       measured:{throughput:"94 -> 653 reviews/min (1 -> 8 workers)",duplicates_under_chaos:0,retries_during_rolling_restart:0}},
       {name:"CiteWise",type:"RAG",status:"public",repo:"github.com/yashm02/citewise",
        retrieval:["pgvector HNSW","Postgres full-text","RRF","cross-encoder re-ranking"],
        answers:"refuses without a verified quote",
