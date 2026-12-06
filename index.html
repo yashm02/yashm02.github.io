@@ -407,9 +407,8 @@
     <div class="about">
       <div class="reveal">
         <p>I work on the part of software people don't see. What I care about is reliability — systems that run in production, for real users, without drama. Integrations are where I've proved that; applied AI is where I'm extending it.</p>
-        <p>I joined <b>Codejudge</b> as a backend intern in April 2023 and converted to a full-time backend developer that August, building services in Python/Django and Java/Spring Boot on MySQL, all running on AWS. A lot of that job was keeping live systems healthy and fixing production problems as they happened. It's also where I shipped my first AI feature — an LLM reading PDFs and pulling out structured information, with checks and fallbacks for the times it got things wrong.</p>
-        <p>Codejudge was acquired by <b>Skuad</b>, and in November 2024 I moved onto the Skuad product team, where I now own the integrations layer: the service that connects third-party apps to the platform through one unified API. Most of it is <b>accounting</b>, <b>time-tracking</b>, <b>HRIS</b> and <b>expense</b> tools, and the hard part is never the happy path — it's mapping each vendor's data model onto ours and keeping records consistent when every service has its own schema, rate limits and opinions about pagination. Skuad itself was acquired by <b>Payoneer</b> in 2024.</p>
-        <p>Alongside that I kept the legacy Codejudge platform running — servers, AWS infrastructure, production issues and client queries — until it was retired in October 2026. Outside work I build backend and AI systems in the open: <b>ReviewPilot</b>, a code-review agent that runs the tests before it says anything; <b>ReviewPilot Cloud</b>, the queued, monitored service that runs it for any repository; <b>CiteWise</b>, RAG that refuses to answer without a quote it can verify; and the <b>Document Intelligence API</b>. Every one of them is public and published with its own measurements, including what it gets wrong.</p>
+        <p>I started at <b>Codejudge</b> as a backend intern in 2023, and today I own the integrations layer for the <b>Skuad</b> team (acquired by <b>Payoneer</b>), connecting 50+ accounting, HR and time-tracking apps through one API. The details are in the next section.</p>
+        <p>Outside work I build backend and AI systems in the open: <b>ReviewPilot</b>, a code-review agent that runs the tests before it says anything; <b>ReviewPilot Cloud</b>, the queued, monitored service that runs it for any repository; <b>CiteWise</b>, RAG that refuses to answer without a quote it can verify; and the <b>Document Intelligence API</b>. Each one is public and published with its own measurements, including what it gets wrong.</p>
       </div>
 
       <div class="reveal">
@@ -612,7 +611,7 @@
         </div>
       </div>
 
-      <div class="card reveal">
+      <div class="card reveal" style="grid-column:1/-1">
         <span class="pstamp verified">VERIFIED</span>
         <span class="cat">Backend · Applied AI</span>
         <h3>Document Intelligence API</h3>
@@ -627,28 +626,6 @@
         <div class="links">
           <a class="lnk" href="https://github.com/yashm02/document-intelligence-api">View the code on GitHub →</a>
           <a class="lnk" href="https://github.com/yashm02/document-intelligence-api/blob/main/docs/EVALUATION.md">Read the evaluation →</a>
-        </div>
-      </div>
-
-      <div class="card reveal">
-        <span class="pstamp live">LIVE</span>
-        <span class="cat">Frontend · This site</span>
-        <h3>Portfolio site</h3>
-        <p>Built and deployed on GitHub Pages, including the animated integration diagram above and the interactive &ldquo;profile as an API&rdquo; console below — no framework, no build step.</p>
-        <span class="stk">HTML · CSS · JavaScript · GitHub Pages</span>
-        <div class="links">
-          <a class="lnk" href="https://github.com/yashm02/yashm02.github.io">View on GitHub →</a>
-        </div>
-      </div>
-
-      <div class="card reveal">
-        <span class="pstamp verified">SHIPPED</span>
-        <span class="cat">Full-stack</span>
-        <h3>Instagram Clone</h3>
-        <p>A social web application with posts, profiles and a responsive layout — built to work end to end across the stack rather than to demo one framework.</p>
-        <span class="stk">Python · Django · JavaScript · Tailwind CSS</span>
-        <div class="links">
-          <a class="lnk" href="https://github.com/yashm02/Instagram-Clone">View on GitHub →</a>
         </div>
       </div>
 
@@ -892,10 +869,7 @@
        stack:["FastAPI","pydantic","Gemini API"],
        validation:["typed schema","deterministic arithmetic","grounding against the document"],
        evaluation:{set:"7 synthetic documents",note:"behavioural test, NOT a statistical benchmark",
-                   fields_correct:"45/45",invalid_rejected:"2/2",consistency:"7/7 across 3 runs"}},
-      {name:"Portfolio site",type:"frontend",status:"live",repo:"github.com/yashm02/yashm02.github.io"},
-      {name:"Instagram Clone",type:"full-stack",status:"shipped",repo:"github.com/yashm02/Instagram-Clone",
-       stack:["Django","Tailwind CSS"]}
+                   fields_correct:"45/45",invalid_rejected:"2/2",consistency:"7/7 across 3 runs"}}
     ]},
     '/contact':{m:'GET',body:{email:"yashmittal2200@gmail.com",linkedin:"/in/yash-mittal-57736a197",github:"/yashm02",site:"yashm02.github.io"}}
   };
