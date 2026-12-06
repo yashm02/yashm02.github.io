@@ -9,7 +9,14 @@
 <meta property="og:description" content="Reliable backend systems and AI systems you can check: agents, RAG and the services that run them." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://yashm02.github.io/" />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content="https://yashm02.github.io/img/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Yash Mittal, software engineer, backend and applied AI" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://yashm02.github.io/img/og.png" />
+<link rel="canonical" href="https://yashm02.github.io/" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Yash Mittal", "jobTitle": "Software Engineer, Backend & Applied AI", "url": "https://yashm02.github.io/", "worksFor": {"@type": "Organization", "name": "Skuad (acquired by Payoneer)"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Jamia Hamdard University"}, "address": {"@type": "PostalAddress", "addressLocality": "New Delhi", "addressCountry": "IN"}, "sameAs": ["https://github.com/yashm02", "https://www.linkedin.com/in/yash-mittal-57736a197/"], "knowsAbout": ["Backend engineering", "Node.js", "Python", "Java", "PostgreSQL", "Job queues", "SaaS integrations", "RAG", "LLM agents", "MCP", "Observability"]}</script>
 <meta name="theme-color" content="#141310" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D1A14'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='%234EC28F' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -331,7 +338,7 @@
       <a href="#about">About</a>
       <a href="#experience">Experience</a>
       <a href="#work">Projects</a>
-      <a href="#docint">Case study</a>
+      <a href="#case">Case study</a>
       <a href="#stack">Skills</a>
       <a href="#focus">How I work</a>
       <a class="nav-cta" href="Yash-Mittal-Resume.pdf" download>Résumé ↓</a>
@@ -459,7 +466,7 @@
           <li><b>Own the integrations layer</b> — the service that connects third-party SaaS platforms to the product through a unified API, built with Node.js, PostgreSQL and MongoDB.</li>
           <li>Delivered <b>50+ production integrations</b> across four categories — pushing invoices out to <b>accounting</b> tools (QuickBooks, Xero, NetSuite, Zoho Books) and pulling timesheets, time-offs, employee and expense records in from <b>time-tracking</b> (Hubstaff, TimeTac, Insightful, WebWork), <b>HRIS</b> (BambooHR, HiBob, Zoho People, CharlieHR) and <b>expense</b> (Expensify) apps.</li>
           <li>Design and maintain the sync logic and the parts that actually break — <b>pagination, provider rate limits, retries and backoff, idempotent writes</b>, and reconciliation when two systems disagree about the same record.</li>
-          <li><b>Took over running the integrations team</b> within months of joining; I lead the work and decide what we build next.</li>
+          <li><b>Took over leadership of the integrations team</b> within months of joining; I lead its work and decide what it builds next.</li>
           <li>Replaced manual reconciliation with automated sync, removing a recurring class of data-mismatch issues from client operations.</li>
           <li>Work day to day in <b>GitLab CI/CD</b> with cross-team code review.</li>
           <li class="quiet">In parallel, maintained the legacy Codejudge platform — servers, AWS infrastructure, production issues and client queries — until its retirement in October 2026.</li>
@@ -577,6 +584,7 @@
         <span class="stk">Python · FastAPI · PostgreSQL · Docker · Prometheus · Grafana · GCP · GitHub Actions</span>
         <div class="links">
           <a class="lnk" href="https://github.com/yashm02/reviewpilot-cloud">View the code on GitHub →</a>
+          <a class="lnk" href="#case">Read the case study ↓</a>
           <a class="lnk" href="https://github.com/yashm02/reviewpilot-cloud/blob/main/docs/DESIGN.md">Read the design →</a>
         </div>
       </div>
@@ -618,7 +626,6 @@
         <span class="stk">Python · FastAPI · pydantic · Gemini API · pytest · ruff · mypy</span>
         <div class="links">
           <a class="lnk" href="https://github.com/yashm02/document-intelligence-api">View the code on GitHub →</a>
-          <a class="lnk" href="#docint">Read the case study ↓</a>
           <a class="lnk" href="https://github.com/yashm02/document-intelligence-api/blob/main/docs/EVALUATION.md">Read the evaluation →</a>
         </div>
       </div>
@@ -649,67 +656,69 @@
   </div>
 </section>
 
-<section id="docint">
+<section id="case">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="no">04</span><h2>Case study: Document Intelligence API</h2>
-      <p>What it does, how it is built, how it was evaluated — and what it does not do.</p>
+    <div class="sec-head reveal"><span class="no">04</span><h2>Case study: ReviewPilot Cloud</h2>
+      <p>Running an AI reviewer as a service: the requirements, the design decisions, what the experiments measured, and what is still missing.</p>
     </div>
     <div class="cs">
 
       <div class="reveal">
         <h3 class="sub">The problem</h3>
-        <p>The failure that matters in LLM document extraction is not a crash. It is a <b>well-formed, schema-valid answer whose numbers are wrong</b> — or an answer the model invented outright. JSON mode and constrained decoding cannot catch either, because the output <i>is</i> valid JSON. This service extracts structured data from invoices (PDF or text) and returns it only after independent checks agree; otherwise it returns HTTP 422 and no data.</p>
+        <p>A code review takes tens of seconds of LLM time, but GitHub gives a webhook <b>10 seconds</b> to answer, and it redelivers webhooks that look lost. Workers crash, GitHub's API fails now and then, and developers push again before a review finishes. The service has to review every pull request of every installed repository <b>exactly once in effect</b>: no lost reviews, no duplicate reviews, and no reviews of code that has already been replaced.</p>
       </div>
 
       <div class="reveal">
         <h3 class="sub">Architecture</h3>
-<pre class="flow" aria-label="Request flow through the service">  <b>HTTP</b>           FastAPI routing, uploads, one error envelope
+<pre class="flow" aria-label="Request flow through the service">  <b>GitHub</b>     signed webhook (HMAC)
      │
-  <b>Ingestion</b>      media-type, size and page guards; PDF and text extraction
+  <b>API</b>        FastAPI · verify signature → filter event → one INSERT (≈5 ms)
      │
-  <b>Orchestration</b>  prompt → provider → validate → repair (once) → result
+  <b>Postgres</b>   jobs table · dedupe key per commit · supersede key per PR · reaper
+     │          SELECT … FOR UPDATE SKIP LOCKED
+  <b>Workers</b>    N stateless processes · lease + heartbeat · GitHub App token (JWT → cached)
      │
-  <b>Provider</b>       one interface · Gemini · Anthropic · deterministic mock
+  <b>Review</b>     ReviewPilot agent · LLM · tests and linters in the Docker sandbox
      │
-  <b>Validation</b>     typed schema → arithmetic → grounding against the document</pre>
-        <p style="margin-top:14px">Dependencies point one way: validation imports no provider, and providers contain no business logic, so swapping a vendor touches one directory. The two real adapters use different mechanisms — Gemini's constrained decoding and Anthropic's forced tool use — and the mock lets the whole pipeline run in tests with no API key and no network.</p>
+  <b>GitHub</b>     post the review with a hidden idempotency marker</pre>
+        <p style="margin-top:14px">The API stays thin so that a burst of webhooks becomes queue depth, not timeouts; all the slow work happens in workers that can be added freely. Prometheus scrapes the API and the workers, and a Grafana dashboard and alerts watch queue depth, the age of the oldest job, latency and failures.</p>
       </div>
 
       <div class="reveal">
-        <h3 class="sub">Validation: three gates and two budgets</h3>
+        <h3 class="sub">Key decisions and trade-offs</h3>
         <div class="focus">
-          <div class="fc"><div class="num">GATE 01</div><h3>Schema</h3><p>pydantic models with <code>extra="forbid"</code>, so an invented field fails instead of being silently dropped. Money is <code>Decimal</code> throughout.</p></div>
-          <div class="fc"><div class="num">GATE 02</div><h3>Arithmetic</h3><p>Every line's quantity × unit price equals its amount, lines sum to the subtotal, subtotal plus tax equals the total, and the due date is not before the issue date — with a one-cent tolerance per comparison.</p></div>
-          <div class="fc"><div class="num">GATE 03</div><h3>Grounding</h3><p>The invoice number and every amount must actually appear in the document text. This gate was added after a real Gemini run turned a page of meeting notes into a perfectly self-consistent invoice.</p></div>
-          <div class="fc"><div class="num">BUDGETS</div><h3>Retry ≠ repair</h3><p>Transport retries (429, 5xx, timeouts, with backoff) are counted separately from one repair re-prompt after a failed check. The repair prompt tells the model not to invent values; a genuinely inconsistent document stays rejected.</p></div>
+          <div class="fc"><div class="num">DECISION 01</div><h3>Queue on Postgres</h3><p>One fewer system to run, and "what happened to PR #12?" is one SQL query. <code>SKIP LOCKED</code> gives many workers exclusive claims without blocking. The cost is polling and a write per claim — the measured limit was CPU, not Postgres. At much higher rates a broker takes over delivery and the table stays the record.</p></div>
+          <div class="fc"><div class="num">DECISION 02</div><h3>Idempotent, not exactly once</h3><p>Exactly-once delivery is not possible across a network, so the side effect is made safe instead: a unique key per commit absorbs redeliveries, and every review carries a marker that the worker looks for before it posts.</p></div>
+          <div class="fc"><div class="num">DECISION 03</div><h3>Leases, not "running"</h3><p>A claimed job has a lease that the worker extends while it works. If the worker dies, the lease expires and a reaper requeues the job; a worker that lost its lease cannot complete it or post.</p></div>
+          <div class="fc"><div class="num">DECISION 04</div><h3>Two levels of retry</h3><p>Safe GitHub calls are retried within a second; everything else is retried per job with exponential backoff and jitter, then dead-lettered. Posting a review is never blindly retried, because GitHub may have accepted it.</p></div>
         </div>
       </div>
 
       <div class="reveal">
-        <h3 class="sub">Evaluation method and results</h3>
+        <h3 class="sub">Experiments and results</h3>
         <div class="coa">
-          <div class="row"><div class="k">Document set</div><div class="v">7 synthetic documents: five valid invoices (including the same invoice as PDF, a missing optional due date, a single line item, EUR and GBP) and two that must be rejected — an invoice whose arithmetic is wrong and a page of meeting notes.</div></div>
-          <div class="row"><div class="k">Measured</div><div class="v">Expected behaviour per document, schema validity, field accuracy against labelled answers (decimal-aware), failure handling, per-field consistency across repeated runs, latency, tokens and estimated cost.</div></div>
-          <div class="row"><div class="k">Gemini 3.6 Flash</div><div class="v">7/7 documents behaved as expected · 45/45 fields correct on the five extractions · 2/2 must-reject documents rejected, even after a repair attempt · no field differed across 3 runs of each document · p50 ≈ 20 s, p95 ≈ 56 s (the p95 case used its repair call).</div></div>
-          <div class="row"><div class="k">How to read it</div><div class="v">A small behavioural test that exercises every path — not a statistical accuracy benchmark. It cannot establish an error rate or real-world accuracy.</div></div>
+          <div class="row"><div class="k">Set-up</div><div class="v">Docker Compose on one 8-core, 8 GB laptop. A fake GitHub (50 ms per call) and a fake LLM (2 s per review), so the numbers measure the service itself. 400 webhooks sent at 50 per second.</div></div>
+          <div class="row"><div class="k">Scaling</div><div class="v">1, 2, 4 and 8 worker containers reviewed 94, 185, 363 and 653 pull requests per minute: 6.9× for 8× the workers. The API answered webhooks in 12–20 ms at p95 up to 4 workers, and in 181 ms at 8 workers, when the laptop's CPU was saturated.</div></div>
+          <div class="row"><div class="k">Worker killed</div><div class="v">One of four workers was killed with SIGKILL mid-run. Its four in-flight jobs were reaped and retried: 200 of 200 pull requests reviewed, 0 duplicate reviews.</div></div>
+          <div class="row"><div class="k">Flaky GitHub</div><div class="v">With 10% of GitHub calls failing, job-level retries alone lost 10 of 200 reviews, because a review makes about 10 calls. Adding request-level retries for safe calls fixed it: 200 of 200, 0 duplicates.</div></div>
+          <div class="row"><div class="k">Redelivery</div><div class="v">Every webhook delivered twice: 400 deliveries became 200 jobs and 200 reviews.</div></div>
         </div>
       </div>
 
       <div class="reveal">
         <h3 class="sub">Honest limitations</h3>
         <ul class="lim">
-          <li>Seven clean, synthetic documents: no multi-page, rotated, scanned or adversarial layouts.</li>
-          <li>Invoices only, one schema. No OCR — scanned PDFs are rejected with a message saying so.</li>
-          <li>Grounding is textual: it confirms a value appears in the document, not that it was read from the right place. Tax and dates are deliberately not grounded.</li>
-          <li>Slow against a real model (about 20 s typical) and not deterministic at the model's default temperature — variation is reported field by field, not hidden.</li>
-          <li>No authentication, persistence or hosted deployment; it is a standard ASGI app run locally.</li>
+          <li>Load and failure tests ran on one laptop against fakes; real LLM latency and GitHub rate limits were not load-tested.</li>
+          <li>Workers start sandbox containers through the host's Docker socket, which is root-equivalent, so they need dedicated machines. At scale, each review's sandbox belongs in its own microVM.</li>
+          <li>The per-customer concurrency limit is soft: it can be exceeded briefly by up to the number of workers minus one.</li>
+          <li>Not yet built: per-customer API keys and a usage page, distributed tracing, and canary deploys with automatic rollback.</li>
         </ul>
       </div>
 
       <div class="reveal links">
-        <a href="https://github.com/yashm02/document-intelligence-api">Source on GitHub →</a>
-        <a href="https://github.com/yashm02/document-intelligence-api/blob/main/docs/ARCHITECTURE.md">Architecture →</a>
-        <a href="https://github.com/yashm02/document-intelligence-api/blob/main/docs/EVALUATION.md">Full evaluation →</a>
+        <a href="https://github.com/yashm02/reviewpilot-cloud">Source on GitHub →</a>
+        <a href="https://github.com/yashm02/reviewpilot-cloud/blob/main/docs/DESIGN.md">Design and trade-offs →</a>
+        <a href="https://github.com/yashm02/reviewpilot-cloud/tree/main/loadtest/results">Raw experiment results →</a>
       </div>
 
     </div>
