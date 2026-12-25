@@ -550,6 +550,10 @@
           <li>Every finding is verified before anyone sees it — it must sit on a changed line, or quote real code from the file.</li>
           <li>Runs from the command line, as a GitHub Action, or as an MCP server for other AI tools.</li>
         </ul>
+        <figure class="shot-fig">
+          <img class="shot" src="img/reviewpilot-live-review.png" alt="ReviewPilot's review on a real pull request: changes requested; it found broken pagination and floating-point money maths, with a suggested fix" loading="lazy" width="1272" height="2320" style="max-width:520px">
+          <figcaption class="caveat">A real review on a <a class="lnk" href="https://github.com/yashm02/reviewpilot-demo/pull/1">demo pull request</a>: both planted bugs caught in about 100 seconds, including one that broke the repository's own rules.</figcaption>
+        </figure>
         <div class="metrics">
           <span><b>12/14</b> seeded bugs found, <b>0</b> false alarms</span>
           <span>linters + tests: <b>7/14</b>, 2 false alarms</span>
@@ -571,8 +575,8 @@
         <ul class="hl">
           <li>A durable Postgres job queue: <code>SKIP LOCKED</code> claims, leases with heartbeats, exponential backoff with jitter, a dead-letter state.</li>
           <li>Idempotent by design: one job per commit, newer commits supersede older ones, and a marker is checked before posting.</li>
-          <li>Prometheus metrics, a Grafana dashboard and alerts; load, chaos and flaky-dependency experiments; CI/CD and a GCP deployment.</li>
-          <li>Runs on Kubernetes, where KEDA scales the workers on queue depth; a rolling restart mid-run needed 0 retries. The GCP deployment is defined in Terraform.</li>
+          <li>Prometheus metrics, a Grafana dashboard and alerts; load, chaos and flaky-dependency experiments; CI/CD.</li>
+          <li>Ran live on GCP as a GitHub App and <a class="lnk" href="https://github.com/yashm02/reviewpilot-demo/pull/1">reviewed a real pull request</a>; the VM is defined in Terraform, so it is recreated with one command (shut down after the demo to save cost). Also runs on Kubernetes, where KEDA scales workers on queue depth.</li>
         </ul>
         <img class="shot" src="img/reviewpilot-cloud-grafana.png" alt="Grafana dashboard during a load test: queue depth, latency, throughput and errors" loading="lazy" width="1600" height="1250">
         <div class="metrics">
@@ -859,7 +863,7 @@
        verified_findings:true,interfaces:["CLI","GitHub Action","MCP server"],
        benchmark:{seeded_bugs:"12/14, 0 false alarms",baseline:"7/14, 2 false alarms",
                   third_party_app:"13/15 vulnerabilities over 3 runs"}},
-      {name:"ReviewPilot Cloud",type:"backend service",status:"deployed",repo:"github.com/yashm02/reviewpilot-cloud",
+      {name:"ReviewPilot Cloud",type:"backend service",status:"demoed live on GCP (Dec 2026)",repo:"github.com/yashm02/reviewpilot-cloud",
        queue:"Postgres (SKIP LOCKED, leases, retries with jitter, dead-letter)",
        observability:["Prometheus","Grafana","alerts"],
        runs_on:["Docker Compose (VM, Terraform)","Kubernetes (KEDA autoscaling on queue depth)"],
